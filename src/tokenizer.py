@@ -1,22 +1,4 @@
 import torch
-
-class Tokenizer:
-    def __init__(self):
-        self.encoding= "utf-8"
-        self.vocab_size = 256  # Number of possible byte values (0-255)
-
-    def encode(self, text):
-        return list(text.encode(self.encoding))
-    
-    def decode(self, tokens):
-        return bytes(tokens).decode(self.encoding, errors='replace')
-    
-    def encode_file(self, path):
-        with open (path, 'r', encoding=self.encoding) as f:
-            text = f.read()
-        return torch.tensor(self.encode(text), dtype=torch.long)
-    
-
 from tokenizers import Tokenizer
 from tokenizers.models import BPE
 from tokenizers.trainers import BpeTrainer

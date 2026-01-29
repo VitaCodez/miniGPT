@@ -17,7 +17,8 @@ class Transformer(nn.Module):
         self.head = nn.Linear(d_model, vocab_size)
         self.drop = nn.Dropout(0.1)
         self.max_seq_len = max_seq_len
-
+    
+    
     def forward(self, x):
         tok = self.token_embedding(x)
         positions = torch.arange(0, x.size(1), device=x.device).unsqueeze(0)
@@ -31,14 +32,15 @@ class Transformer(nn.Module):
 
         return logits
     
-    def generate(self, idx, max_new_tokens):
+    def generate(self, idx, max_new_tokens, temperature=1.0):
         # idx shape: (batch, seq_len)
         for _ in range(max_new_tokens):
             idx_cond = idx[:, -self.max_seq_len:]
 
             logits = self.forward(idx_cond)
-            logits = logits[:, -1, :]
+            logits = logits[:, -1, :] / self.temperature
             
+
             probs = F.softmax(logits, dim=-1)
 
             next_token = torch.multinomial(probs, num_samples=1)

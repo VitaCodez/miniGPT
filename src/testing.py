@@ -32,7 +32,8 @@ print("Encoded tokens:", encoded)
 with torch.no_grad():
     output = model.generate(
         start_tokens,
-        max_new_tokens=100,)
+        max_new_tokens=100,
+        temperature=0.8)
 
 decoded = tokenizer.decode(output[0].tolist())
 print("\nDecoded output:")
