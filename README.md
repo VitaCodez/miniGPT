@@ -79,5 +79,3 @@ python testing.py
 - Scale up the model parameters.
 - Train on a more diverse dataset (e.g., OpenWebText or C4).
 
-## License
-MIT
