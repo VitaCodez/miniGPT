@@ -1,0 +1,19 @@
+#.gitignore
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Models (too large for GitHub main repo usually, unless using LFS)
+models/*.pth
+*.pth
+
+# Datasets
+data/*.txt
+data/booksOfDataset/
+
+# VS Code
+.vscode/
+
+# Other
+*.DS_Store
