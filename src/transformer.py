@@ -18,7 +18,7 @@ class Transformer(nn.Module):
         self.drop = nn.Dropout(0.1)
         self.max_seq_len = max_seq_len
     
-    
+
     def forward(self, x):
         tok = self.token_embedding(x)
         positions = torch.arange(0, x.size(1), device=x.device).unsqueeze(0)
@@ -38,7 +38,7 @@ class Transformer(nn.Module):
             idx_cond = idx[:, -self.max_seq_len:]
 
             logits = self.forward(idx_cond)
-            logits = logits[:, -1, :] / self.temperature
+            logits = logits[:, -1, :] / temperature
             
 
             probs = F.softmax(logits, dim=-1)
