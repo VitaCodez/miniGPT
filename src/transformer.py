@@ -4,6 +4,7 @@ import torch.nn.functional as F
 from selfAttention import SelfAttention
 from decoderBlock import DecoderBlock
 from MLP import MLP
+from mhc import MHC_Layer
 import math
 
 class Transformer(nn.Module):
@@ -11,7 +12,13 @@ class Transformer(nn.Module):
         super().__init__()
         self.token_embedding = nn.Embedding(vocab_size, d_model)
         self.pos_embedding = nn.Embedding(max_seq_len, d_model)
-        self.blocks = nn.ModuleList([DecoderBlock(d_model, n_heads) for _ in range(n_layers)])
+        # self.blocks = nn.ModuleList([DecoderBlock(d_model, n_heads) for _ in range(n_layers)])
+        # mHC: Wrap each block in MHC_Layer
+        self.n_streams = 4
+        self.blocks = nn.ModuleList([
+            MHC_Layer(d_model, n_streams=self.n_streams, sub_layer=DecoderBlock(d_model, n_heads)) 
+            for _ in range(n_layers)
+        ])
         #self.ln_f = nn.LayerNorm(d_model)
         self.ln_f = nn.RMSNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size)
@@ -25,8 +32,17 @@ class Transformer(nn.Module):
         pos = self.pos_embedding(positions)
         x = self.drop(tok + pos)
 
+        # mHC: Expand to n-streams
+        # x: (B, T, d) -> (B, T, n, d)
+        x = x.unsqueeze(2).expand(-1, -1, self.n_streams, -1).clone()
+
         for block in self.blocks:
-            x= block(x)
+            x = block(x)
+            
+        # mHC: Collapse streams (Mean pooling)
+        # x: (B, T, n, d) -> (B, T, d)
+        x = x.mean(dim=2)
+
         x = self.ln_f(x)
         logits =self.head(x)
 
